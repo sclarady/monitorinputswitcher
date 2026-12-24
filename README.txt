@@ -38,3 +38,10 @@ DisplayPort cable. Some docks, KVMs, and adapters block DDC/CI.
 Install files are stored under the XDG data directory, normally
 ~/.local/share. To remove the app, delete applications/monitor-input-switcher.desktop
 and monitor-input-switcher/ from that directory using Dolphin.
+
+The app asks GitHub at most once a day if there is a newer version, and
+tells you if there is. It never installs anything by itself, and it sends
+nothing about you. Use Check now to look right away, or untick Tell me about
+new versions to turn it off.
+
+To upgrade, download the new ZIP and run bash install.sh again.

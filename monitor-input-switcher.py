@@ -1,13 +1,20 @@
 #!/usr/bin/python3
 """Switch physical monitor inputs with ddcutil."""
+import os
 import re
 import sys
+from pathlib import Path
 
-from PyQt6.QtCore import QProcess, QProcessEnvironment, QTimer, Qt
+from PyQt6.QtCore import QProcess, QProcessEnvironment, QTimer, QUrl, Qt
+from PyQt6.QtGui import QDesktopServices
 from PyQt6.QtWidgets import (
-    QApplication, QComboBox, QFormLayout, QHBoxLayout, QInputDialog, QLabel,
+    QApplication, QCheckBox, QComboBox, QFormLayout, QFrame, QHBoxLayout, QInputDialog, QLabel,
     QPushButton, QVBoxLayout, QWidget,
 )
+
+from updates import PAGE, Updates
+
+VERSION = "1.1.0"
 
 INPUTS = {
     0x01: "VGA 1", 0x02: "VGA 2", 0x03: "DVI 1", 0x04: "DVI 2",
@@ -70,10 +77,12 @@ class Switcher(QWidget):
         for button in (self.refresh, self.custom, self.switch):
             buttons.addWidget(button)
         layout = QVBoxLayout(self)
+        layout.addWidget(self.update_bar())
         layout.addLayout(form)
         layout.addLayout(buttons)
         layout.addWidget(self.status)
         layout.addStretch()
+        layout.addLayout(self.version_row())
 
         self.process = QProcess(self)
         env = QProcessEnvironment.systemEnvironment()
@@ -91,6 +100,66 @@ class Switcher(QWidget):
         self.custom.clicked.connect(self.custom_input)
         self.done = None
         QTimer.singleShot(0, self.scan)
+
+    def update_bar(self):
+        """Shown only when there is a newer version."""
+        self.bar = QFrame()
+        self.bar.setObjectName("bar")
+        self.bar.setStyleSheet("#bar { background: #fff0c2; border-radius: 4px; } #bar QLabel { color: #222222; }")
+        self.news = QLabel()
+        download = QPushButton("Download")
+        download.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(PAGE)))
+        skip = QPushButton("Skip this version")
+        skip.clicked.connect(self.skip_update)
+        row = QHBoxLayout(self.bar)
+        row.addWidget(self.news, 1)
+        row.addWidget(download)
+        row.addWidget(skip)
+        self.bar.hide()
+        return self.bar
+
+    def version_row(self):
+        config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+        self.updates = Updates(VERSION, config / "monitor-input-switcher/updates.json", self)
+        self.updates.checked.connect(self.show_update)
+        self.version = QLabel(f"Version {VERSION}")
+        self.tell = QCheckBox("Tell me about new versions")
+        self.tell.setChecked(self.updates.on)
+        self.tell.toggled.connect(self.tell_updates)
+        self.look = QPushButton("Check now")
+        self.look.clicked.connect(self.look_now)
+        row = QHBoxLayout()
+        row.addWidget(self.version, 1)
+        row.addWidget(self.tell)
+        row.addWidget(self.look)
+        return row
+
+    def look_now(self):
+        self.look.setEnabled(False)
+        self.version.setText("Checking…")
+        self.updates.look(True)
+
+    def show_update(self, version, asked, worked):
+        self.look.setEnabled(True)
+        if version:
+            self.newest = version
+            self.news.setText(f"Version {version} is available.")
+            self.bar.show()
+        if asked and not worked:
+            self.version.setText("Could not check. Are you online?")
+        elif asked and not version:
+            self.version.setText(f"You have the newest version, {VERSION}.")
+        else:
+            self.version.setText(f"Version {VERSION}")
+
+    def skip_update(self):
+        self.updates.skip(self.newest)
+        self.bar.hide()
+
+    def tell_updates(self, on):
+        self.updates.set_on(on)
+        if not on:
+            self.bar.hide()
 
     def update_controls(self):
         idle = self.done is None
@@ -216,4 +285,5 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = Switcher()
     window.show()
+    window.updates.start()
     sys.exit(app.exec())

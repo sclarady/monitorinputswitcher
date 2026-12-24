@@ -32,6 +32,12 @@ Some monitors stop answering this computer once they leave its input. To come ba
 
 If your monitor does not list its inputs, the app offers common HDMI and DisplayPort codes. **Enter input code** lets you type one yourself, such as a USB-C code.
 
+## New versions
+
+The app asks GitHub at most once a day if there is a newer version, and tells you if there is. It never installs anything by itself, and it sends nothing about you. Use **Check now** to look right away, or untick **Tell me about new versions** to turn it off.
+
+To upgrade, download the new ZIP and run `bash install.sh` again.
+
 ## Troubleshooting
 
 **No monitors found.** Run `ddcutil detect` and `ddcutil environment`. If they say i2c-dev is missing, run `sudo modprobe i2c-dev` and try again. Some docks, KVM switches and adapters block DDC/CI, so try a direct cable.
@@ -49,7 +55,7 @@ sed -i.bak "s|^Exec=/usr/bin/python3 |Exec=$app/venv/bin/python |" \
 
 ## Remove
 
-Delete `monitor-input-switcher/` and `applications/monitor-input-switcher.desktop` from `~/.local/share`.
+Delete `monitor-input-switcher/` and `applications/monitor-input-switcher.desktop` from `~/.local/share`, and `monitor-input-switcher/` from `~/.config`.
 
 ## License
 
