@@ -8,6 +8,7 @@ fi
 data_dir=${XDG_DATA_HOME:-"$HOME/.local/share"}
 install -Dm755 monitor-input-switcher.py "$data_dir/monitor-input-switcher/monitor-input-switcher.py"
 install -Dm644 updates.py "$data_dir/monitor-input-switcher/updates.py"
+install -Dm644 update_now.py "$data_dir/monitor-input-switcher/update_now.py"
 mkdir -p "$data_dir/applications"
 /usr/bin/python3 - "$data_dir" <<'PYTHON'
 from pathlib import Path

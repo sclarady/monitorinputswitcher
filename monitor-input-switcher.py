@@ -12,9 +12,10 @@ from PyQt6.QtWidgets import (
     QPushButton, QVBoxLayout, QWidget,
 )
 
-from updates import PAGE, Updates
+import update_now
+from updates import Updates
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 
 INPUTS = {
     0x01: "VGA 1", 0x02: "VGA 2", 0x03: "DVI 1", 0x04: "DVI 2",
@@ -107,8 +108,8 @@ class Switcher(QWidget):
         self.bar.setObjectName("bar")
         self.bar.setStyleSheet("#bar { background: #fff0c2; border-radius: 4px; } #bar QLabel { color: #222222; }")
         self.news = QLabel()
-        download = QPushButton("Download")
-        download.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(PAGE)))
+        download = QPushButton(update_now.label())
+        download.clicked.connect(lambda: update_now.run(self, VERSION))
         skip = QPushButton("Skip this version")
         skip.clicked.connect(self.skip_update)
         row = QHBoxLayout(self.bar)

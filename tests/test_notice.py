@@ -20,7 +20,6 @@ fake.chmod(0o755)
 os.environ["PATH"] = f"{work}:{os.environ['PATH']}"
 APP = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(APP))
-from PyQt6.QtGui import QDesktopServices
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QPushButton
 
@@ -36,7 +35,8 @@ def fetch():
 
 
 updates.fetch_latest = fetch
-QDesktopServices.openUrl = lambda url: opened.append(url.toString())
+import update_now
+update_now.open_page = lambda: opened.append(update_now.PAGE)      # run from here, not the installed copy
 spec = importlib.util.spec_from_file_location("switcher", APP / "monitor-input-switcher.py")
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
